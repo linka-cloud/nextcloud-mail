@@ -12,6 +12,7 @@ export async function configure(clientId, clientSecret) {
 		{
 			clientId,
 			clientSecret,
+			params: {},
 		},
 		{
 			headers: {

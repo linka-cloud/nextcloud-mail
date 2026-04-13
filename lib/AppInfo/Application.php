@@ -36,6 +36,9 @@ use OCA\Mail\Events\SynchronizationEvent;
 use OCA\Mail\HordeTranslationHandler;
 use OCA\Mail\Http\Middleware\ErrorMiddleware;
 use OCA\Mail\Http\Middleware\ProvisioningMiddleware;
+use OCA\Mail\Integration\GoogleIntegration;
+use OCA\Mail\Integration\MicrosoftIntegration;
+use OCA\Mail\Integration\OpenIdIntegrationRegistry;
 use OCA\Mail\Listener\AccountSynchronizedThreadUpdaterListener;
 use OCA\Mail\Listener\AddressCollectionListener;
 use OCA\Mail\Listener\DeleteDraftListener;
@@ -116,6 +119,12 @@ final class Application extends App implements IBootstrap {
 				$c->get(FaviconDataAccess::class),
 			);
 			return $favicon;
+		});
+		$context->registerService(OpenIdIntegrationRegistry::class, static function (ContainerInterface $c) {
+			return new OpenIdIntegrationRegistry([
+				$c->get(GoogleIntegration::class),
+				$c->get(MicrosoftIntegration::class),
+			]);
 		});
 
 		$context->registerServiceAlias(IAvatarService::class, AvatarService::class);

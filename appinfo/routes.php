@@ -446,34 +446,22 @@ return [
 			'verb' => 'POST'
 		],
 		[
-			'name' => 'googleIntegration#configure',
-			'url' => '/api/integration/google',
+			'name' => 'openIdIntegration#configure',
+			'url' => '/api/integration/{provider}',
 			'verb' => 'POST',
+			'requirements' => ['provider' => '(google|microsoft)'],
 		],
 		[
-			'name' => 'googleIntegration#unlink',
-			'url' => '/api/integration/google',
+			'name' => 'openIdIntegration#unlink',
+			'url' => '/api/integration/{provider}',
 			'verb' => 'DELETE',
+			'requirements' => ['provider' => '(google|microsoft)'],
 		],
 		[
-			'name' => 'googleIntegration#oauthRedirect',
-			'url' => '/integration/google-auth',
+			'name' => 'openIdIntegration#oauthRedirect',
+			'url' => '/integration/{provider}-auth',
 			'verb' => 'GET',
-		],
-		[
-			'name' => 'microsoftIntegration#configure',
-			'url' => '/api/integration/microsoft',
-			'verb' => 'POST',
-		],
-		[
-			'name' => 'microsoftIntegration#unlink',
-			'url' => '/api/integration/microsoft',
-			'verb' => 'DELETE',
-		],
-		[
-			'name' => 'microsoftIntegration#oauthRedirect',
-			'url' => '/integration/microsoft-auth',
-			'verb' => 'GET',
+			'requirements' => ['provider' => '(google|microsoft)'],
 		],
 		[
 			'name' => 'list#unsubscribe',

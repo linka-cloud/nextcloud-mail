@@ -10,8 +10,7 @@ declare(strict_types=1);
 namespace OCA\Mail\Listener;
 
 use OCA\Mail\Events\BeforeImapClientCreated;
-use OCA\Mail\Integration\GoogleIntegration;
-use OCA\Mail\Integration\MicrosoftIntegration;
+use OCA\Mail\Integration\OpenIdIntegrationRegistry;
 use OCA\Mail\Service\AccountService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -20,15 +19,12 @@ use OCP\EventDispatcher\IEventListener;
  * @template-implements IEventListener<Event|BeforeImapClientCreated>
  */
 class OauthTokenRefreshListener implements IEventListener {
-	private GoogleIntegration $googleIntegration;
-	private MicrosoftIntegration $microsoftIntegration;
+	private OpenIdIntegrationRegistry $openIdIntegrations;
 	private AccountService $accountService;
-	public function __construct(GoogleIntegration $googleIntegration,
-		MicrosoftIntegration $microsoftIntegration,
+	public function __construct(OpenIdIntegrationRegistry $openIdIntegrations,
 		AccountService $accountService) {
-		$this->googleIntegration = $googleIntegration;
+		$this->openIdIntegrations = $openIdIntegrations;
 		$this->accountService = $accountService;
-		$this->microsoftIntegration = $microsoftIntegration;
 	}
 
 	#[\Override]
@@ -36,14 +32,15 @@ class OauthTokenRefreshListener implements IEventListener {
 		if (!($event instanceof BeforeImapClientCreated)) {
 			return;
 		}
-		if ($this->googleIntegration->isGoogleOauthAccount($event->getAccount())) {
-			$updated = $this->googleIntegration->refresh($event->getAccount());
-		} elseif ($this->microsoftIntegration->isMicrosoftOauthAccount($event->getAccount())) {
-			$updated = $this->microsoftIntegration->refresh($event->getAccount());
-		} else {
+
+		foreach ($this->openIdIntegrations->all() as $integration) {
+			if (!$integration->matchesAccount($event->getAccount())) {
+				continue;
+			}
+
+			$updated = $integration->refresh($event->getAccount());
+			$this->accountService->update($updated->getMailAccount());
 			return;
 		}
-
-		$this->accountService->update($updated->getMailAccount());
 	}
 }

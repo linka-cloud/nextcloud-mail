@@ -10,9 +10,11 @@ export async function configure(tenantId, clientId, clientSecret) {
 	const response = await axios.post(
 		generateUrl('/apps/mail/api/integration/microsoft'),
 		{
-			tenantId,
 			clientId,
 			clientSecret,
+			params: {
+				tenantId,
+			},
 		},
 		{
 			headers: {
